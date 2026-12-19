@@ -1,7 +1,9 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { resources } from '../data/resources';
-import { Terminal, ExternalLink } from 'lucide-react';
+import { ExternalLink } from 'lucide-react';
+import PageHeader from '../components/PageHeader';
+import { useState } from 'react';
 
 type CategoryType = 'All' | 'Beginner' | 'Web Development' | 'AI / ML' | 'Cybersecurity' | 'Competitive Programming' | 'GitHub & Open Source' | 'Hackathons';
 
@@ -26,102 +28,90 @@ export const Resources: React.FC = () => {
   const getDifficultyStyles = (level: string) => {
     switch (level) {
       case 'Beginner':
-        return 'bg-emerald-950/20 text-emerald-400 border-emerald-900/30';
+        return '!text-emerald-300 !border-emerald-400/30 !bg-emerald-400/10';
       case 'Intermediate':
-        return 'bg-cyan-950/20 text-brand-cyan border-cyan-900/30';
+        return '!text-brand-cyan !border-brand-cyan/30 !bg-brand-cyan/10';
       case 'Advanced':
-        return 'bg-purple-950/20 text-brand-purple border-purple-900/30';
+        return '!text-brand-purple !border-brand-purple/30 !bg-brand-purple/10';
       default:
-        return 'bg-brand-surface text-brand-muted border-brand-border';
+        return '';
     }
   };
 
   return (
-    <div className="pt-28 pb-20 min-h-screen bg-brand-black">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="max-w-3xl mb-12 text-left">
-          <div className="inline-flex items-center space-x-2 px-2.5 py-1 rounded border border-brand-border bg-brand-surface mb-6">
-            <Terminal className="w-3.5 h-3.5 text-brand-cyan" />
-            <span className="font-mono text-[9px] tracking-widest text-brand-muted uppercase font-semibold">
-              CURATED LEARNING INDEX
-            </span>
-          </div>
-          <h1 className="font-display font-extrabold text-4xl sm:text-6xl text-brand-white uppercase leading-none">
-            LEARNING LIBRARY
-          </h1>
-          <p className="mt-4 text-brand-muted text-xs sm:text-sm leading-relaxed max-w-xl">
-            A directory of learning pathways, documentation sites, and roadmaps curated by technical leads to support active engineering exploration.
-          </p>
-        </div>
+    <div className="min-h-screen bg-brand-black">
+      <PageHeader
+        eyebrow="Curated Learning Index"
+        title={<>Learning <span className="text-brand-cyan">Library</span></>}
+        description="A directory of learning pathways, documentation sites, and roadmaps curated by technical leads to support active engineering exploration."
+      />
 
-        {/* Categories Bar */}
-        <div className="flex flex-wrap items-center justify-start gap-1.5 mb-12">
-          {categories.map(cat => (
-            <button
-              key={cat}
-              onClick={() => setActiveCategory(cat)}
-              className={`px-3 py-1.5 rounded border text-[10px] font-mono uppercase tracking-wider transition-colors cursor-pointer ${
-                activeCategory === cat
-                  ? 'bg-brand-white text-brand-black border-brand-white'
-                  : 'bg-brand-surface text-brand-muted border-brand-border hover:text-brand-white hover:border-brand-cyan'
-              }`}
-            >
-              {cat}
-            </button>
-          ))}
-        </div>
-
-        {/* Resources Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <AnimatePresence mode="wait">
-            {filteredResources.map((res) => (
-              <motion.div
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.15 }}
-                key={res.title}
-                className="p-5 rounded border border-brand-border bg-brand-surface flex flex-col justify-between"
+      <section className="py-14 lg:py-20">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+          {/* Categories Bar */}
+          <div className="flex flex-wrap items-center justify-start gap-2 mb-12">
+            {categories.map(cat => (
+              <button
+                key={cat}
+                onClick={() => setActiveCategory(cat)}
+                className={`pill-btn pill-btn--sm ${activeCategory === cat ? 'pill-btn--solid' : ''}`}
               >
-                <div>
-                  <div className="flex items-center justify-between mb-4 gap-2">
-                    <span className="font-mono text-[8px] px-2 py-0.5 rounded border text-brand-cyan border-brand-cyan/20 uppercase tracking-widest">
-                      {res.category}
-                    </span>
-                    <span className={`font-mono text-[8px] px-2 py-0.5 rounded border uppercase tracking-widest ${getDifficultyStyles(res.level)}`}>
-                      {res.level}
-                    </span>
+                {cat}
+              </button>
+            ))}
+          </div>
+
+          {/* Resources Grid */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+            <AnimatePresence mode="wait">
+              {filteredResources.map((res) => (
+                <motion.div
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -8 }}
+                  transition={{ duration: 0.15 }}
+                  key={res.title}
+                  className="panel panel-lift p-6 flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="flex items-center justify-between mb-5 gap-2">
+                      <span className="pill-chip !text-brand-cyan !border-brand-cyan/30">
+                        {res.category}
+                      </span>
+                      <span className={`pill-chip ${getDifficultyStyles(res.level)}`}>
+                        {res.level}
+                      </span>
+                    </div>
+
+                    <h3 className="display text-brand-white text-2xl leading-[0.9] mb-3">
+                      {res.title}
+                    </h3>
+                    <p className="text-brand-muted text-sm leading-relaxed mb-6">
+                      {res.description}
+                    </p>
                   </div>
 
-                  <h3 className="font-display font-bold text-sm text-brand-white mb-2 leading-snug uppercase tracking-wide">
-                    {res.title}
-                  </h3>
-                  <p className="text-brand-muted text-xs leading-relaxed mb-6">
-                    {res.description}
-                  </p>
-                </div>
-
-                <a
-                  href={res.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center space-x-1.5 text-[10px] font-mono text-brand-cyan hover:text-brand-white transition-colors mt-auto group"
-                >
-                  <span>ACCESS RESOURCE</span>
-                  <ExternalLink className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
-                </a>
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        </div>
-
-        {filteredResources.length === 0 && (
-          <div className="text-center py-20 font-mono text-xs text-brand-muted uppercase tracking-widest">
-            No resources match this selection.
+                  <a
+                    href={res.link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="arrow-link mt-auto"
+                  >
+                    <span>Access resource</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                </motion.div>
+              ))}
+            </AnimatePresence>
           </div>
-        )}
-      </div>
+
+          {filteredResources.length === 0 && (
+            <div className="text-center py-20 font-mono text-xs text-brand-muted uppercase tracking-[0.18em]">
+              No resources match this selection.
+            </div>
+          )}
+        </div>
+      </section>
     </div>
   );
 };

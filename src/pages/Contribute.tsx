@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Terminal, ArrowUpRight, Copy, Check } from 'lucide-react';
+import { ArrowUpRight, Copy, Check } from 'lucide-react';
 import * as Tabs from '@radix-ui/react-tabs';
+import PageHeader from '../components/PageHeader';
 
 export const Contribute: React.FC = () => {
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -65,135 +66,125 @@ export const Contribute: React.FC = () => {
   ];
 
   return (
-    <div className="pt-28 pb-20 min-h-screen bg-brand-black">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header */}
-        <div className="max-w-3xl mb-16 text-left">
-          <div className="inline-flex items-center space-x-2 px-2.5 py-1 rounded border border-brand-border bg-brand-surface mb-6">
-            <Terminal className="w-3.5 h-3.5 text-brand-cyan" />
-            <span className="font-mono text-[9px] tracking-widest text-brand-muted uppercase font-semibold">
-              CONTRIBUTOR WORKSPACE
-            </span>
-          </div>
-          <h1 className="font-display font-extrabold text-4xl sm:text-6xl text-brand-white uppercase leading-none">
-            HOW TO CONTRIBUTE
-          </h1>
-          <p className="mt-4 text-brand-muted text-xs sm:text-sm leading-relaxed max-w-xl">
-            Accelerate is driven by student contributors. Follow our technical pipeline to review open repositories, write code, and ship features.
-          </p>
-        </div>
+    <div className="min-h-screen bg-brand-black">
+      <PageHeader
+        eyebrow="Contributor Workspace"
+        title={<>How to <span className="text-brand-cyan">contribute</span></>}
+        description="Accelerate is driven by student contributors. Follow our technical pipeline to review open repositories, write code, and ship features."
+      />
 
-        {/* Radix Tabs Implementation */}
-        <Tabs.Root defaultValue="workflow" className="w-full">
-          <Tabs.List className="flex border-b border-brand-border mb-8">
-            <Tabs.Trigger
-              value="workflow"
-              className="px-4 py-2.5 border-b-2 border-transparent data-[state=active]:border-brand-cyan data-[state=active]:text-brand-white text-xs font-mono text-brand-muted uppercase tracking-widest cursor-pointer"
-            >
-              Git Workflow
-            </Tabs.Trigger>
-            <Tabs.Trigger
-              value="guidelines"
-              className="px-4 py-2.5 border-b-2 border-transparent data-[state=active]:border-brand-cyan data-[state=active]:text-brand-white text-xs font-mono text-brand-muted uppercase tracking-widest cursor-pointer"
-            >
-              Coding Guidelines
-            </Tabs.Trigger>
-          </Tabs.List>
-
-          {/* Workflow Tab Content */}
-          <Tabs.Content value="workflow" className="space-y-6 outline-none">
-            {gitSteps.map((step, idx) => (
-              <motion.div
-                key={step.title}
-                initial={{ opacity: 0, y: 10 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ duration: 0.3, delay: idx * 0.05 }}
-                className="p-5 rounded border border-brand-border bg-brand-surface flex items-start space-x-5"
+      <section className="py-14 lg:py-20">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+          {/* Radix Tabs Implementation */}
+          <Tabs.Root defaultValue="workflow" className="w-full">
+            <Tabs.List className="flex flex-wrap gap-2 mb-10">
+              <Tabs.Trigger
+                value="workflow"
+                className="pill-btn pill-btn--sm data-[state=active]:bg-brand-cyan data-[state=active]:text-brand-black data-[state=active]:border-brand-cyan"
               >
-                <span className="font-mono text-xs text-brand-cyan font-bold pt-0.5">{step.id}</span>
-                <div className="flex-grow space-y-3">
-                  <div>
-                    <h3 className="font-display font-bold text-sm text-brand-white uppercase tracking-wide">
-                      {step.title}
-                    </h3>
-                    <p className="mt-1 text-xs text-brand-muted leading-relaxed">
-                      {step.desc}
-                    </p>
-                  </div>
+                Git Workflow
+              </Tabs.Trigger>
+              <Tabs.Trigger
+                value="guidelines"
+                className="pill-btn pill-btn--sm data-[state=active]:bg-brand-cyan data-[state=active]:text-brand-black data-[state=active]:border-brand-cyan"
+              >
+                Coding Guidelines
+              </Tabs.Trigger>
+            </Tabs.List>
 
-                  {step.cmd && (
-                    <div className="relative flex items-center justify-between p-3 rounded bg-brand-black border border-brand-border font-mono text-[11px] text-brand-offwhite">
-                      <span className="overflow-x-auto whitespace-nowrap scrollbar-none pr-12">{step.cmd}</span>
-                      <button
-                        onClick={() => copyToClipboard(step.cmd || '', step.id)}
-                        className="absolute right-3 p-1.5 rounded hover:bg-brand-card text-brand-muted hover:text-brand-white transition-colors cursor-pointer"
-                        aria-label="Copy code command"
-                      >
-                        {copiedId === step.id ? (
-                          <Check className="w-3.5 h-3.5 text-brand-cyan" />
-                        ) : (
-                          <Copy className="w-3.5 h-3.5" />
-                        )}
-                      </button>
+            {/* Workflow Tab Content */}
+            <Tabs.Content value="workflow" className="space-y-4 outline-none">
+              {gitSteps.map((step, idx) => (
+                <motion.div
+                  key={step.title}
+                  initial={{ opacity: 0, y: 10 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.3, delay: idx * 0.05 }}
+                  className="panel p-5 sm:p-6 flex items-start gap-5"
+                >
+                  <span className="font-mono text-xs text-brand-cyan font-bold pt-1">{step.id}</span>
+                  <div className="flex-grow space-y-3">
+                    <div>
+                      <h3 className="font-display font-bold text-lg text-brand-white uppercase tracking-[-0.01em] leading-none">
+                        {step.title}
+                      </h3>
+                      <p className="mt-2 text-sm text-brand-muted leading-relaxed">
+                        {step.desc}
+                      </p>
                     </div>
-                  )}
-                </div>
-              </motion.div>
-            ))}
-          </Tabs.Content>
 
-          {/* Guidelines Tab Content */}
-          <Tabs.Content value="guidelines" className="space-y-6 outline-none">
-            <div className="rounded border border-brand-border divide-y divide-brand-border overflow-hidden">
+                    {step.cmd && (
+                      <div className="relative flex items-center justify-between p-3.5 bg-brand-black border border-brand-border font-mono text-[11px] text-brand-offwhite">
+                        <span className="overflow-x-auto whitespace-nowrap scrollbar-none pr-12">{step.cmd}</span>
+                        <button
+                          onClick={() => copyToClipboard(step.cmd || '', step.id)}
+                          className="absolute right-3 p-1.5 rounded hover:bg-brand-card text-brand-muted hover:text-brand-cyan transition-colors cursor-pointer"
+                          aria-label="Copy code command"
+                        >
+                          {copiedId === step.id ? (
+                            <Check className="w-3.5 h-3.5 text-brand-cyan" />
+                          ) : (
+                            <Copy className="w-3.5 h-3.5" />
+                          )}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </motion.div>
+              ))}
+            </Tabs.Content>
+
+            {/* Guidelines Tab Content */}
+            <Tabs.Content value="guidelines" className="space-y-4 outline-none">
               {guidelines.map((item, idx) => (
-                <div key={item.title} className="p-5 bg-brand-surface space-y-2">
-                  <span className="font-mono text-[9px] text-brand-cyan uppercase tracking-widest font-semibold">
+                <div key={item.title} className="panel p-6 space-y-2">
+                  <span className="font-mono text-[10px] text-brand-cyan uppercase tracking-[0.16em] font-semibold">
                     0{idx + 1} // {item.title}
                   </span>
-                  <p className="text-xs text-brand-muted leading-relaxed">
+                  <p className="text-sm text-brand-muted leading-relaxed">
                     {item.rule}
                   </p>
                 </div>
               ))}
+            </Tabs.Content>
+          </Tabs.Root>
+
+          {/* Resources Section */}
+          <div className="mt-16 pt-10 border-t border-brand-border space-y-6">
+            <div>
+              <h2 className="display text-brand-white text-2xl sm:text-3xl uppercase">
+                Guidelines &amp; Discussions
+              </h2>
+              <p className="text-brand-muted text-sm leading-relaxed mt-2">
+                Read our organization-wide standard operating procedures before making submissions.
+              </p>
             </div>
-          </Tabs.Content>
-        </Tabs.Root>
 
-        {/* Resources Section */}
-        <div className="mt-16 pt-8 border-t border-brand-border space-y-6">
-          <div>
-            <h2 className="font-display font-bold text-lg text-brand-white uppercase tracking-wide">
-              Guidelines & Discussions
-            </h2>
-            <p className="text-brand-muted text-xs leading-relaxed mt-1">
-              Read our organization-wide standard operating procedures before making submissions.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {[
-              { title: "CONTRIBUTING.md", link: "https://github.com/accelerate-rvce" },
-              { title: "CODE_OF_CONDUCT.md", link: "https://github.com/accelerate-rvce" },
-              { title: "Discussions", link: "https://github.com/accelerate-rvce" },
-              { title: "Open Issues", link: "https://github.com/accelerate-rvce" }
-            ].map(item => (
-              <a
-                key={item.title}
-                href={item.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group flex items-center justify-between p-4 rounded border border-brand-border bg-brand-surface hover:border-brand-cyan transition-colors"
-              >
-                <span className="font-mono text-xs text-brand-muted group-hover:text-brand-white transition-colors">
-                  {item.title}
-                </span>
-                <ArrowUpRight className="w-3.5 h-3.5 text-brand-cyan group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-              </a>
-            ))}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              {[
+                { title: "CONTRIBUTING.md", link: "https://github.com/accelerate-rvce" },
+                { title: "CODE_OF_CONDUCT.md", link: "https://github.com/accelerate-rvce" },
+                { title: "Discussions", link: "https://github.com/accelerate-rvce" },
+                { title: "Open Issues", link: "https://github.com/accelerate-rvce" }
+              ].map(item => (
+                <a
+                  key={item.title}
+                  href={item.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="group panel panel-lift flex items-center justify-between p-5"
+                >
+                  <span className="font-mono text-xs text-brand-muted group-hover:text-brand-white transition-colors uppercase tracking-[0.1em]">
+                    {item.title}
+                  </span>
+                  <ArrowUpRight className="w-4 h-4 text-brand-cyan group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+                </a>
+              ))}
+            </div>
           </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 };

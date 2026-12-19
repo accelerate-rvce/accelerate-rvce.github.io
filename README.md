@@ -1,99 +1,151 @@
-# Accelerate RVCE Official Portal
+# Accelerate RVCE — Official Website
 
-> **INNOVATE · CONNECT · INSPIRE**
-> 
-> The official developer-centric portal for **Accelerate** — The Computer Science Club of RV College of Engineering (RVCE), Bengaluru. Live at [accelerate-rvce.github.io](https://accelerate-rvce.github.io).
+> **Innovate · Connect · Inspire**
+>
+> The official website of **Accelerate — The Computer Science Club of RV College of Engineering (RVCE), Bengaluru** (est. 2023).
 
----
+## Architecture
 
-## 🚀 Overview
+| Layer | Implementation |
+|---|---|
+| Frontend | React 19 + TypeScript + Vite + React Router + Tailwind CSS 4 |
+| Backend | Node 22 + Express 4 + SQLite (`better-sqlite3`) in [`server/`](server/) |
+| Auth | Email/password (scrypt hashes), HS256 JWT (12 h sessions), server-side route guards |
+| Deployment | **Cloudflare Pages** (frontend) + **Render** (API) — see [Deployment](#deployment) |
 
-Accelerate is a premium, modern tech portal designed to represent our student technology community as a serious engineering organization. The portal serves as a platform to share resources, list open-source projects, detail team structures, showcase upcoming hackathons/events, and guide student developers on open-source contributions.
+The public site works with or without the backend: if `VITE_API_URL` is unset it renders bundled seed content from `src/data/` (recruitment defaults to *closed*). Admin, live content editing, recruitment submissions and contact messages require the API.
 
----
+## Routes
 
-## 🛠️ Tech Stack & Architecture
+| Route | Page |
+|---|---|
+| `/` | Home (interactive constellation hero, about, disciplines, featured projects/events, leadership, recruitment CTA) |
+| `/about` | About Accelerate, domain teams, timeline |
+| `/events` / `/events/:slug` | Event listings with filters; per-event detail (the HACK4SDG gallery lives at `/events/hack4sdg`) |
+| `/projects` / `/projects/:slug` | Project showcase with technology filter; per-project case study |
+| `/team` | Faculty advisors + core team by division |
+| `/recruitment` | Status-aware application form (open/closed driven by the API) |
+| `/contact` | Contact channels + message form |
+| `/resources`, `/contribute` | Learning library, contributor workflow (existing pages, preserved) |
+| `/admin/login`, `/admin` | Administrator sign-in + dashboard |
+| `*` | Custom 404 |
 
-- **Core**: React 19, TypeScript, Vite, React Router
-- **Styling**: Tailwind CSS (custom HSL theme variables, sleek dark theme `#08080c`)
-- **Components & Accessibility**: Radix UI (Primitives, Tabs, Dialogs, Tooltips)
-- **Icons**: Lucide React + custom SVGs
-- **Animations**: Framer Motion & custom high-performance HTML5 Canvas renderers
-- **Linter**: Oxlint (Oxc fast linting system)
+## Local development
 
----
+Prerequisites: Node.js 20+.
 
-## ✨ Features
+### Frontend only (seed-data mode)
 
-### 1. Interactive Canvas Logo Background
-An interactive 3D-like wireframe particle engine rendering the club's logo:
-- **Boundary-aware drift**: Particles move naturally with micro-rotations.
-- **Cursor interaction**: Particles are repelled by the mouse, flare up in opacity, and rotate faster based on cursor proximity.
-- **Click-to-Spawn**: Clicking anywhere on the hero background spawns a burst of `1–4` new logo particles that explode outwards.
-- **Performance**: Built using standard HTML5 Canvas & `requestAnimationFrame` with safety caps. Respects browser `prefers-reduced-motion` settings.
-
-### 2. Contributor Portal
-A comprehensive workspace for developer onboarding:
-- Accessible Radix tabs showing the Git Workflow and Coding guidelines.
-- One-click click-to-copy terminal commands for cloning, checkout, and building.
-
-### 3. Resources Directory
-A structured category index of roadmap tutorials and materials:
-- Categorized filters with smooth rendering transitions.
-- Styled badges denoting difficulty levels (Beginner, Intermediate, Advanced).
-
-### 4. Team Directory
-An interactive grid showcasing student contributors:
-- Accessible Radix Tooltips displaying members' names, roles, and profiles.
-
----
-
-## ⚙️ Local Development
-
-### 1. Prerequisites
-Ensure you have **Node.js (v20+)** installed on your system.
-
-### 2. Setup
-Clone the repository:
-```bash
-git clone https://github.com/YOUR_USERNAME/accelerate-rvce.github.io.git
-cd accelerate-rvce.github.io
-```
-
-### 3. Install Dependencies
 ```bash
 npm install
+npm run dev        # http://localhost:5173
 ```
 
-### 4. Start Development Server
+### Full stack (frontend + API + SQLite)
+
+Terminal 1 — backend:
+
 ```bash
+cd server
+cp .env.example .env   # set ADMIN_EMAIL, ADMIN_PASSWORD, JWT_SECRET
+npm install
+npm run dev            # http://localhost:4000  (seeds demo content on first boot)
+```
+
+Terminal 2 — frontend pointed at the API:
+
+```bash
+cp .env.example .env.local   # VITE_API_URL=http://localhost:4000
+npm install
 npm run dev
 ```
-Open `http://localhost:5173` in your browser.
 
-### 5. Build for Production
-```bash
-npm run build
+Then:
+
+- Browse the site at `http://localhost:5173`.
+- Sign in at `http://localhost:5173/admin/login` with the admin credentials from `server/.env`.
+- In the dashboard, **Settings → Open recruitment** to enable the public application form.
+
+> **WSL gotcha:** if `which npm` inside WSL prints a `/mnt/c/Program Files/nodejs/npm` path, you are
+> running the *Windows* npm against the Linux filesystem — installs will corrupt `node_modules/.bin`
+> (`EISDIR`/`EPERM` on `\\wsl.localhost\...` paths). Fix by installing Linux Node (recommended:
+> [nvm](https://github.com/nvm-sh/nvm) — `nvm install 22`), or use `corepack npm <command>` in the
+> meantime, which runs npm under your Linux `node`. After switching, `rm -rf node_modules server/node_modules`
+> and reinstall cleanly.
+
+### Scripts
+
+| Command | Effect |
+|---|---|
+| `npm run dev` / `npm run build` / `npm run preview` | Frontend dev server / production build (`tsc` + Vite) / preview |
+| `npm run lint` | Oxlint |
+| `npm run server:dev` | API in watch mode |
+| `npm --prefix server start` | API in production mode |
+
+## API summary
+
+Base URL: `$VITE_API_URL`. Responses use `{ data: … }` on success and `{ error: { message, fields? } }` on failure.
+
+Public:
+
+- `GET /api/health`
+- `GET /api/events`, `GET /api/events/:slug`
+- `GET /api/projects`, `GET /api/projects/:slug`
+- `GET /api/team`
+- `GET /api/settings/recruitment`
+- `POST /api/applications` — validated; `403` when closed, `409` on duplicate email+USN
+- `POST /api/contact`
+
+Admin (Bearer JWT required):
+
+- `POST /api/auth/login`, `GET /api/auth/me`, `POST /api/auth/change-password`
+- `POST/PUT/DELETE /api/admin/events|members|projects`
+- `GET /api/admin/applications`, `PATCH /api/admin/applications/:id`, `GET /api/admin/applications/export.csv`
+- `GET /api/admin/contact`
+- `GET /api/admin/stats`, `PUT /api/admin/settings` (recruitment toggle)
+- `POST /api/uploads` — image upload (5 MB, images only)
+
+## Deployment
+
+### 1. Backend → Render
+
+1. Push the repo. In Render: **New → Web Service** (or use the included [`render.yaml`](render.yaml) Blueprint).
+2. Root directory: `server`. Build: `npm install`. Start: `npm start`.
+3. Environment variables (see [`server/.env.example`](server/.env.example)):
+   `NODE_ENV=production`, `FRONTEND_ORIGIN=https://<your-pages-domain>,http://localhost:5173`,
+   `ADMIN_EMAIL`, `ADMIN_PASSWORD` (strong), `JWT_SECRET` (long random string),
+   and optionally `DATABASE_PATH`.
+4. Note the service URL, e.g. `https://accelerate-api.onrender.com`.
+
+> **Persistent storage caveat:** Render's free plan has an ephemeral filesystem — the SQLite DB and uploaded images under `server/` reset on redeploy/restart. For durable data either attach a Render **Persistent Disk** and set `DATABASE_PATH=/var/data/accelerate.db` (and keep uploads in mind), or accept periodic re-seeding. The site re-seeds starter content automatically when the DB is empty, but admin-created content and applications would be lost.
+
+### 2. Frontend → Cloudflare Pages
+
+1. **Workers & Pages → Create → Pages → Connect to Git**, select this repo.
+2. Build command: `npm run build` · Build output directory: `dist` · Root directory: `/`.
+3. Environment variable (Production and Preview): `VITE_API_URL=https://accelerate-api.onrender.com` (your Render URL, no trailing slash).
+4. Deploy. SPA routing for deep links is handled by `public/_redirects` (`/* → /index.html`).
+
+If you later attach the custom domain `accelerate-rvce.github.io` in Cloudflare, add it to the API's `FRONTEND_ORIGIN` and redeploy the API.
+
+> The previous GitHub Pages workflow was removed — deep links such as `/events/hack4sdg` need the Cloudflare SPA fallback. (The old hash URLs like `/#/events/hack4sdg` are no longer used; the canonical path is `/events/hack4sdg`.)
+
+## Content & data notes
+
+- Seed content lives in `src/data/` (public fallback) and `server/seed.js` (first-boot DB seed). Some legacy seed entries (e.g. a couple of 2026 event dates) predate the overhaul — **review them in the admin dashboard** and correct dates/links before relying on them.
+- No member photographs, biographies or social handles were invented: team cards show initials avatars until real photos are uploaded via the dashboard. Likewise, project contributor lists are empty until filled in by admins.
+- Applicant data is never exposed publicly; only authenticated admins can list or export applications.
+
+## Project structure
+
 ```
-This runs the TypeScript compiler `tsc` and bundles the assets into the `/dist` folder.
-
----
-
-## 🌐 Deployments (CI/CD)
-
-The project uses a fully automated deployment pipeline managed via GitHub Actions:
-- The configuration is defined in [deploy.yml](.github/workflows/deploy.yml).
-- **Triggers**: Every push to the `main` or `master` branches automatically triggers the build process and deploys the contents of `/dist` to GitHub Pages.
-
----
-
-## 🤝 Contributing
-
-We welcome contributions from all club members and RVCE students!
-1. **Fork** the repository to your personal profile.
-2. **Clone** your fork locally.
-3. Create a branch: `git checkout -b feature/your-feature-name`
-4. Implement your changes, verifying there are no compilation errors (`npm run build`).
-5. Commit and push to your fork, then open a **Pull Request**.
-
-Refer to the **Contribute** section on the live portal for full guidelines.
+src/
+  pages/        Home, About, Events, EventDetail, Projects, ProjectDetail,
+                Team, Recruitment, Contact, Resources, Contribute, NotFound
+  pages/admin/  AdminLogin, AdminDashboard
+  components/   Navbar, Footer, Hero (+ HeroCanvas constellation), PageHeader, Reveal, BrandIcons
+  lib/          api.ts (API client), data.ts (React hooks w/ seed fallback)
+  data/         Seed content (projects, events, team, hack4sdg gallery, resources)
+server/         Express API (index.js, db.js, auth.js, seed.js)
+public/         _redirects (SPA fallback), sitemap.xml, robots.txt, event photos
+```

@@ -1,0 +1,21 @@
+{
+  "name": "accelerate-api",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Accelerate RVCE club website API — events, team, projects, recruitment, contact, admin.",
+  "main": "index.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env index.js",
+    "dev": "node --watch --env-file-if-exists=.env index.js"
+  },
+  "dependencies": {
+    "better-sqlite3": "^11.8.1",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "multer": "^2.0.1"
+  }
+}

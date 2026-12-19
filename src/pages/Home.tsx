@@ -1,550 +1,493 @@
 import React from 'react';
-import { LogoBackground } from '../components/LogoBackground';
-import { projects } from '../data/projects';
-import { events } from '../data/events';
-import { hack4sdgInfo, hack4sdgPhotos } from '../data/hack4sdg';
-import { 
-  Code2, 
-  BookOpen, 
-  Trophy, 
-  Users, 
-  ArrowUpRight, 
-  ArrowRight, 
-  Terminal, 
-  Shield, 
-  Flame, 
-  Sparkles,
-  Cpu as CpuIcon
+import { Link } from 'react-router-dom';
+import {
+  ArrowRight, ArrowUpRight, Code2, BookOpen, Trophy, Users,
+  CalendarDays, MapPin, ExternalLink
 } from 'lucide-react';
 import { GithubIcon } from '../components/BrandIcons';
-import { useNavigate } from 'react-router-dom';
+import Hero from '../components/Hero';
+import Reveal from '../components/Reveal';
+import TiltHeading from '../components/TiltHeading';
+import ParallaxMedia from '../components/ParallaxMedia';
+import MosaicField from '../components/MosaicField';
+import { useEvents, useMembers, useProjects, useRecruitmentOpen } from '../lib/data';
+import { hack4sdgPhotos } from '../data/hack4sdg';
+import { absoluteAsset } from '../lib/api';
+import logo from '../assets/logo.jpg';
+
+const disciplines = [
+  {
+    id: '01', title: 'Build', icon: Code2, accent: 'text-brand-cyan',
+    desc: 'Turn ideas into working software, prototypes and production experiments — from web platforms to systems tools.',
+    meta: 'Software Development'
+  },
+  {
+    id: '02', title: 'Learn', icon: BookOpen, accent: 'text-brand-blue',
+    desc: 'Workshops, bootcamps and study circles that turn curiosity into practical, job-ready skills.',
+    meta: 'Workshops & Bootcamps'
+  },
+  {
+    id: '03', title: 'Compete', icon: Trophy, accent: 'text-brand-purple',
+    desc: 'Hackathons, ideathons and competitive programming arenas where teams ship under pressure.',
+    meta: 'Hackathons & CP'
+  },
+  {
+    id: '04', title: 'Connect', icon: Users, accent: 'text-brand-pink',
+    desc: 'A peer network across development, AI/ML, cybersecurity, design and research — people who build together.',
+    meta: 'Community'
+  }
+];
+
+const principles = [
+  {
+    title: 'Student-led, faculty-guided',
+    desc: 'Self-governing teams drive projects, curriculum and events — mentored by faculty advisors from the CSE department.'
+  },
+  {
+    title: 'Shipping-first',
+    desc: 'We measure output in running applications, merged pull requests and demos — not certificates.'
+  },
+  {
+    title: 'Open by default',
+    desc: 'Our code, events and resources live in the open. Any RVCE student can inspect, contribute and build on them.'
+  }
+];
+
+function SectionLabel({ index, label }: { index: string; label: string }) {
+  return (
+    <p className="section-label">
+      <span className="text-brand-faint">[ {index} ]</span> {label}
+    </p>
+  );
+}
 
 export const Home: React.FC = () => {
-  const navigate = useNavigate();
-  const featuredProjects = projects.filter(p => p.featured);
-  const upcomingEvents = events.filter(e => e.status === 'upcoming');
-  const pastEvents = events.filter(e => e.status === 'completed');
+  const { data: eventList } = useEvents();
+  const { data: projectList } = useProjects();
+  const { data: memberList } = useMembers();
+  const { data: recruitmentOpen } = useRecruitmentOpen();
 
-  const disciplines = [
-    {
-      id: "01",
-      title: "BUILD",
-      desc: "Turn ideas into working software, prototypes and production experiments.",
-      icon: Code2,
-      color: "text-brand-cyan",
-      meta: "SHIPPING // PRODUCTION"
-    },
-    {
-      id: "02",
-      title: "LEARN",
-      desc: "Weekly workshops and tech bootcamps that turn curiosity into practical skills.",
-      icon: BookOpen,
-      color: "text-brand-blue",
-      meta: "LECTURE // WORKSHOP"
-    },
-    {
-      id: "03",
-      title: "COMPETE",
-      desc: "Hackathons, CTFs, coding challenges and technical representation.",
-      icon: Trophy,
-      color: "text-brand-purple",
-      meta: "HACK // CAPTURE_THE_FLAG"
-    },
-    {
-      id: "04",
-      title: "CONNECT",
-      desc: "Meet technically curious peers who are building, learning and collaborating.",
-      icon: Users,
-      color: "text-brand-white",
-      meta: "COMMUNITY // NETWORK"
-    }
-  ];
+  const featuredProjects = projectList.filter(p => p.featured);
+  const heroProject = featuredProjects[0];
+  const restProjects = featuredProjects.slice(1);
+  const upcoming = eventList.filter(e => e.status === 'upcoming');
+  const featuredEvent = upcoming[0] ?? eventList.find(e => e.featured) ?? eventList[0];
+  const isHack4sdg = featuredEvent?.slug === 'hack4sdg';
+  const leadership = memberList.filter(m =>
+    m.division === 'Faculty Advisors' ||
+    ['President', 'Vice President', 'Secretary'].includes(m.role)
+  ).slice(0, 6);
 
-  const communityNiches = [
-    { title: "DEVELOPERS", desc: "Core systems engineering, systems software, and web applications.", icon: Code2 },
-    { title: "AI / ML", desc: "Researching neural networks, fine-tunes, and shipping intelligence.", icon: CpuIcon },
-    { title: "CYBERSECURITY", desc: "Pioneering web exploits, binary analysis, CTFs, and digital defense.", icon: Shield },
-    { title: "COMPETITIVE PROG.", desc: "Advanced algorithm design, data structures, and optimization.", icon: Flame },
-    { title: "DESIGN", desc: "Crafting layouts, interaction design, assets, and visual systems.", icon: Sparkles },
-    { title: "RESEARCH", desc: "Drafting technical studies, documentation, and novel prototypes.", icon: Terminal }
-  ];
+  const initials = (name: string) =>
+    name.replace(/^Dr\.\s*/, '').split(/\s+/).map(p => p[0]).join('').substring(0, 2).toUpperCase();
 
   return (
-    <div className="relative min-h-screen bg-brand-black">
-      {/* 1. Hero Section */}
-      <section className="relative min-h-[92vh] flex items-center justify-center overflow-hidden border-b border-brand-border pt-20">
-        {/* Logo floating particles background */}
-        <LogoBackground />
-        
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-12 relative z-10 flex flex-col items-center justify-center text-center">
-          <div className="space-y-8 flex flex-col items-center justify-center">
-            <div className="space-y-4">
-              <span className="font-mono text-xs tracking-widest text-brand-cyan uppercase font-semibold block text-center">
-                RV College of Engineering · Bengaluru
-              </span>
-              <h1 className="font-display font-extrabold text-5xl sm:text-7xl lg:text-8xl tracking-tight leading-[0.95] text-brand-white uppercase text-center">
-                WE BUILD.<br />
-                WE CONNECT.<br />
-                <span className="whitespace-nowrap">WE ACCELERATE.</span>
-              </h1>
-            </div>
+    <div className="relative bg-brand-black">
+      <Hero />
+      <span id="next" aria-hidden="true" />
 
-            <p className="max-w-xl mx-auto text-sm sm:text-base text-brand-muted leading-relaxed text-center">
-              Accelerate is the computing community at RVCE where students learn, experiment, collaborate, and ship production-ready tools.
-            </p>
-
-            <div className="flex flex-row items-center justify-center gap-3 pt-2">
-              <button
-                onClick={() => document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' })}
-                className="inline-flex items-center space-x-1.5 px-5 py-2.5 rounded bg-brand-white text-brand-black text-xs font-semibold hover:bg-brand-offwhite transition-colors cursor-pointer group"
-              >
-                <span>EXPLORE WORK</span>
-                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-              </button>
-              <button
-                onClick={() => document.getElementById('join-us')?.scrollIntoView({ behavior: 'smooth' })}
-                className="inline-flex items-center space-x-1.5 px-5 py-2.5 rounded bg-brand-surface border border-brand-border text-xs font-semibold text-brand-white hover:border-brand-cyan transition-colors cursor-pointer"
-              >
-                <span>JOIN COLLECTIVE</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 2. Hero Status Strip */}
-      <section className="border-b border-brand-border bg-brand-surface py-3.5 overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center sm:text-left text-[11px] font-mono text-brand-muted tracking-widest uppercase">
-            <div className="flex items-center justify-center md:justify-start space-x-2">
-              <span className="text-brand-cyan">01 //</span>
-              <span>LEARN DEEP</span>
-            </div>
-            <div className="flex items-center justify-center md:justify-start space-x-2">
-              <span className="text-brand-blue">02 //</span>
-              <span>BUILD FAST</span>
-            </div>
-            <div className="flex items-center justify-center md:justify-start space-x-2">
-              <span className="text-brand-purple">03 //</span>
-              <span>CONNECT GLOBAL</span>
-            </div>
-            <div className="flex items-center justify-center md:justify-start space-x-2">
-              <span className="text-brand-white">04 //</span>
-              <span>SHIP PRODUCTION</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 3. About Section */}
-      <section id="about" className="py-16 md:py-24 border-b border-brand-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-7 space-y-6">
-              <h2 className="font-display font-extrabold text-3xl md:text-5xl text-brand-white leading-tight uppercase">
-                A community of builders, not coordinators.
-              </h2>
-              <p className="text-brand-muted text-sm sm:text-base leading-relaxed">
-                Accelerate represents a departure from traditional college student chapters. We operate like a young technology team—focusing on open-source contributions, real-world development pipelines, and deep technical experimentation.
+      {/* 01 About — editorial */}
+      <section className="py-20 lg:py-28">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14">
+          <div className="lg:col-span-7">
+            <Reveal>
+              <SectionLabel index="01" label="The Club" />
+              <TiltHeading
+                as="h2"
+                className="mt-5 display text-brand-white text-[clamp(2.5rem,5.8vw,5.25rem)]"
+                lines={[
+                  <>A community of <span className="text-brand-cyan">builders</span>,</>,
+                  <>not coordinators.</>
+                ]}
+              />
+              <p className="mt-7 text-brand-muted text-base leading-relaxed max-w-2xl">
+                Accelerate is the computer science club of RV College of Engineering — established in 2023.
+                We bring together students interested in programming, software development, emerging
+                technologies and research, and give them a place to experiment before the stakes are real:
+                build prototypes, run workshops, compete, and ship tools other students actually use.
               </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-                <div className="p-5 rounded border border-brand-border bg-brand-surface">
-                  <h3 className="font-display text-brand-white font-bold text-xs tracking-wider uppercase mb-1.5">Student Autonomy</h3>
-                  <p className="text-xs text-brand-muted leading-relaxed">Self-governing teams driving technical projects, workshop curriculum, and event management.</p>
-                </div>
-                <div className="p-5 rounded border border-brand-border bg-brand-surface">
-                  <h3 className="font-display text-brand-white font-bold text-xs tracking-wider uppercase mb-1.5">Shipping-first</h3>
-                  <p className="text-xs text-brand-muted leading-relaxed">We measure output in running applications, code reviews, and merged contributions, not certificates.</p>
-                </div>
-              </div>
-            </div>
-
-            {/* Geometric Diagram */}
-            <div className="lg:col-span-5 flex items-center justify-center rounded-lg border border-brand-border bg-brand-surface/20 p-4">
-              <svg className="w-full max-w-[340px] h-[300px] text-brand-border" viewBox="0 0 400 350" fill="none">
-                <line x1="200" y1="175" x2="100" y2="75" stroke="currentColor" strokeWidth="1.2" strokeDasharray="3 3" />
-                <line x1="200" y1="175" x2="300" y2="75" stroke="currentColor" strokeWidth="1.2" />
-                <line x1="200" y1="175" x2="320" y2="230" stroke="currentColor" strokeWidth="1.2" strokeDasharray="3 3" />
-                <line x1="200" y1="175" x2="80" y2="230" stroke="currentColor" strokeWidth="1.2" />
-                <line x1="200" y1="175" x2="200" y2="50" stroke="currentColor" strokeWidth="1.2" />
-                <line x1="200" y1="175" x2="200" y2="300" stroke="currentColor" strokeWidth="1.2" />
-
-                <circle cx="200" cy="175" r="28" className="fill-brand-surface stroke-brand-cyan" strokeWidth="1.5" />
-                <text x="200" y="178" textAnchor="middle" className="fill-brand-white font-mono text-[8px] tracking-wider font-semibold">CORE</text>
-
-                <circle cx="100" cy="75" r="20" className="fill-brand-surface stroke-brand-blue" strokeWidth="1.2" />
-                <text x="100" y="78" textAnchor="middle" className="fill-brand-muted font-mono text-[8px]">CODE</text>
-
-                <circle cx="300" cy="75" r="20" className="fill-brand-surface stroke-brand-purple" strokeWidth="1.2" />
-                <text x="300" y="78" textAnchor="middle" className="fill-brand-muted font-mono text-[8px]">PEOPLE</text>
-
-                <circle cx="320" cy="230" r="20" className="fill-brand-surface stroke-brand-blue" strokeWidth="1.2" />
-                <text x="320" y="233" textAnchor="middle" className="fill-brand-muted font-mono text-[8px]">PROJ</text>
-
-                <circle cx="80" cy="230" r="20" className="fill-brand-surface stroke-brand-cyan" strokeWidth="1.2" />
-                <text x="80" y="233" textAnchor="middle" className="fill-brand-muted font-mono text-[8px]">IDEAS</text>
-
-                <circle cx="200" cy="50" r="18" className="fill-brand-surface stroke-brand-white" strokeWidth="1" />
-                <text x="200" y="53" textAnchor="middle" className="fill-brand-muted font-mono text-[7px]">RESEARCH</text>
-
-                <circle cx="200" cy="300" r="20" className="fill-brand-surface stroke-brand-purple" strokeWidth="1.2" />
-                <text x="200" y="303" textAnchor="middle" className="fill-brand-muted font-mono text-[8px]">COMM</text>
-              </svg>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 4. What We Do Section - Editorial List */}
-      <section className="py-16 md:py-24 border-b border-brand-border bg-brand-surface/20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 md:gap-12">
-            {/* Title column */}
-            <div className="lg:col-span-4 text-left">
-              <h2 className="font-display font-extrabold text-3xl md:text-4xl text-brand-white uppercase tracking-wider">
-                OUR DISCIPLINES
-              </h2>
-              <p className="mt-4 text-xs sm:text-sm text-brand-muted leading-relaxed">
-                Empowering computing students to expand their technical capabilities and participate in active engineering.
+              <p className="mt-4 text-brand-muted text-base leading-relaxed max-w-2xl">
+                Membership means more than attending sessions. Members join domain teams, review each
+                other's code, mentor juniors, and learn how small engineering teams actually work.
               </p>
-            </div>
+            </Reveal>
 
-            {/* List column */}
-            <div className="lg:col-span-8 divide-y divide-brand-border">
-              {disciplines.map((d) => (
-                <div key={d.title} className="py-6 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                  <div className="flex items-start space-x-4">
-                    <span className="font-mono text-xs text-brand-cyan font-bold pt-1">{d.id}</span>
+            <div className="mt-12 border-t border-brand-border">
+              {principles.map((p, i) => (
+                <Reveal key={p.title} delay={i * 0.08}>
+                  <div className="flex gap-5 sm:gap-8 py-6 border-b border-brand-border group hover:bg-brand-surface/50 transition-colors px-2 -mx-2">
+                    <span className="ghost-num text-3xl sm:text-5xl shrink-0 w-12 sm:w-16 group-hover:text-brand-cyan transition-all" style={{ WebkitTextStrokeColor: 'rgba(34,182,244,0.45)' }} aria-hidden="true">
+                      0{i + 1}
+                    </span>
                     <div>
-                      <h3 className="font-display font-extrabold text-base text-brand-white uppercase tracking-wider flex items-center gap-2">
-                        {d.title}
-                        <d.icon className="w-3.5 h-3.5 text-brand-muted" />
-                      </h3>
-                      <p className="mt-2 text-xs sm:text-sm text-brand-muted leading-relaxed max-w-xl">
-                        {d.desc}
-                      </p>
+                      <h3 className="font-display font-bold uppercase text-lg sm:text-xl text-brand-white tracking-[-0.01em] group-hover:text-brand-cyan transition-colors">{p.title}</h3>
+                      <p className="mt-2 text-sm text-brand-muted leading-relaxed max-w-xl">{p.desc}</p>
                     </div>
                   </div>
-                  <span className="self-start sm:self-center font-mono text-[9px] text-brand-muted border border-brand-border px-2 py-0.5 rounded uppercase tracking-wider">
-                    {d.meta}
-                  </span>
-                </div>
+                </Reveal>
               ))}
             </div>
-          </div>
-        </div>
-      </section>
 
-      {/* 5. Projects Section */}
-      <section id="projects" className="py-16 md:py-24 border-b border-brand-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-12 gap-6">
-            <div>
-              <h2 className="font-display font-extrabold text-3xl md:text-4xl text-brand-white uppercase tracking-wider">
-                BUILT BY ACCELERATE
-              </h2>
-              <p className="mt-3 text-xs sm:text-sm text-brand-muted">
-                Production utilities, developer applications, and tools built by our members.
-              </p>
-            </div>
-            <button
-              onClick={() => navigate('/contribute')}
-              className="inline-flex items-center space-x-1 px-4 py-2 rounded border border-brand-border hover:border-brand-cyan text-[10px] font-semibold text-brand-white tracking-wider transition-colors cursor-pointer"
-            >
-              <span>SUBMIT PROJECT</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-brand-cyan" />
-            </button>
+            <Reveal delay={0.1}>
+              <Link to="/about" className="pill-btn mt-8">
+                More about Accelerate <ArrowRight className="w-4 h-4" />
+              </Link>
+            </Reveal>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {featuredProjects.map((p) => (
-              <div
-                key={p.title}
-                className="p-5 rounded border border-brand-border bg-brand-surface hover:-translate-y-0.5 transition-transform duration-200 flex flex-col justify-between"
-              >
-                <div>
-                  <h3 className="font-display font-bold text-base text-brand-white mb-2 uppercase tracking-wide">
-                    {p.title}
-                  </h3>
-                  <p className="text-brand-muted text-xs leading-relaxed mb-6">
-                    {p.description}
-                  </p>
+          {/* Logo spec panel */}
+          <div className="lg:col-span-5">
+            <Reveal delay={0.15}>
+              <div className="panel">
+                <div className="flex items-center justify-between px-5 py-3 border-b border-brand-border font-mono text-[9px] tracking-[0.22em] uppercase text-brand-faint">
+                  <span>[ MARK / 001 ]</span><span>EST. 2023</span>
                 </div>
-                <div>
-                  <div className="flex flex-wrap gap-1.5 mb-6">
-                    {p.tags.map(t => (
-                      <span key={t} className="font-mono text-[9px] px-1.5 py-0.5 rounded bg-brand-black border border-brand-border text-brand-muted uppercase">
-                        {t}
-                      </span>
-                    ))}
-                  </div>
-                  <a
-                    href={p.github}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center space-x-1.5 text-[10px] font-mono text-brand-white hover:text-brand-cyan transition-colors"
-                  >
-                    <GithubIcon className="w-3.5 h-3.5" />
-                    <span>GITHUB REPOSITORY →</span>
-                  </a>
+                <div className="blueprint-grid relative flex items-center justify-center py-14 border-b border-brand-border">
+                  <img src={logo} alt="Accelerate RVCE crest" className="w-40 h-40 sm:w-52 sm:h-52 object-cover border border-brand-border-strong shadow-[0_0_80px_rgba(34,182,244,0.15)]" loading="lazy" />
+                  <span className="absolute top-3 left-3 font-mono text-brand-cyan text-sm" aria-hidden="true">+</span>
+                  <span className="absolute top-3 right-3 font-mono text-brand-purple text-sm" aria-hidden="true">+</span>
+                  <span className="absolute bottom-3 left-3 font-mono text-brand-purple text-sm" aria-hidden="true">+</span>
+                  <span className="absolute bottom-3 right-3 font-mono text-brand-cyan text-sm" aria-hidden="true">+</span>
+                  <span className="ghost-num absolute bottom-2 left-1/2 -translate-x-1/2 text-[6rem] opacity-40" aria-hidden="true">RVCE</span>
                 </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 6. Open Source Section */}
-      <section className="py-16 md:py-24 bg-brand-surface/20 border-b border-brand-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div className="lg:col-span-7 space-y-6">
-              <h2 className="font-display font-extrabold text-3xl md:text-5xl text-brand-white leading-tight uppercase">
-                Open source is our foundation.
-              </h2>
-              <p className="text-brand-muted text-sm sm:text-base leading-relaxed">
-                Accelerate operates entirely in the open. Any student can inspect our codebases, submit bugs, refine features, open PRs, and gain exposure to production coding methodologies.
-              </p>
-              <div className="pt-2">
-                <a
-                  href="https://github.com/accelerate-rvce"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center space-x-2 px-5 py-3 rounded border border-brand-border bg-brand-surface text-xs font-semibold text-brand-white hover:border-brand-cyan transition-colors cursor-pointer group"
-                >
-                  <GithubIcon className="w-3.5 h-3.5 text-brand-cyan" />
-                  <span>EXPLORE GITHUB ORG</span>
-                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                </a>
-              </div>
-            </div>
-
-            {/* Counters Grid */}
-            <div className="lg:col-span-5 grid grid-cols-2 gap-4">
-              {[
-                { label: "REPOSITORIES", count: "12" },
-                { label: "CONTRIBUTORS", count: "45" },
-                { label: "PULL REQUESTS", count: "150" },
-                { label: "COMMITS", count: "800" }
-              ].map(stat => (
-                <div key={stat.label} className="p-5 rounded border border-brand-border bg-brand-surface text-center">
-                  <div className="font-display font-extrabold text-3xl text-brand-white">
-                    {stat.count}
-                  </div>
-                  <div className="mt-1.5 font-mono text-[9px] tracking-widest text-brand-muted uppercase font-semibold">
-                    {stat.label}
-                  </div>
+                <div className="caption-bar caption-bar--ink">
+                  <span>Accelerate RVCE</span>
+                  <span className="opacity-60">Innovate · Connect · Inspire</span>
                 </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 7. Events Section */}
-      <section id="events" className="py-16 md:py-24 border-b border-brand-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-16">
-            <h2 className="font-display font-extrabold text-3xl md:text-4xl text-brand-white uppercase tracking-wider">
-              LEARN BY DOING
-            </h2>
-            <p className="mt-3 text-xs sm:text-sm text-brand-muted">
-              Timeline of technical workshops, bootcamps, and hackathons.
-            </p>
-          </div>
-
-          <div className="relative border-l border-brand-border max-w-2xl mx-auto pl-6 sm:pl-8 space-y-10">
-            {upcomingEvents.length > 0 && (
-              <div className="space-y-6">
-                <span className="font-mono text-[9px] tracking-widest bg-brand-cyan/10 text-brand-cyan px-2 py-0.5 rounded border border-brand-cyan/20 uppercase font-semibold">
-                  UPCOMING CAMPAIGNS
-                </span>
-                <div className="space-y-6">
-                  {upcomingEvents.map(event => (
-                    <div key={event.id} className="relative">
-                      {/* Circle indicator */}
-                      <div className="absolute -left-[31px] sm:-left-[39px] top-1.5 w-2.5 h-2.5 rounded-full bg-brand-cyan border-2 border-brand-black" />
-                      <div className="font-mono text-xs text-brand-cyan font-semibold">{event.date}</div>
-                      <h3 className="font-display text-base font-bold text-brand-white mt-1 uppercase tracking-wide">
-                        {event.title}
-                      </h3>
-                      <p className="text-brand-muted text-xs mt-1.5 leading-relaxed">{event.description}</p>
-                      {event.link && (
-                        <a
-                          href={event.link}
-                          target={event.link.startsWith('#') ? undefined : '_blank'}
-                          rel="noopener noreferrer"
-                          className="inline-flex items-center space-x-1 mt-2 text-[10px] font-mono text-brand-cyan hover:text-brand-white transition-colors uppercase tracking-widest"
-                        >
-                          <span>VIEW RECAP →</span>
-                        </a>
-                      )}
+                <dl className="grid grid-cols-3 divide-x divide-brand-border text-center">
+                  {[
+                    ['Home', 'RVCE Bengaluru'],
+                    ['Founded', '2023'],
+                    ['Motto', 'Innovate · Connect · Inspire']
+                  ].map(([k, v]) => (
+                    <div key={k} className="px-2 py-5">
+                      <dt className="font-mono text-[8px] tracking-[0.22em] uppercase text-brand-faint">{k}</dt>
+                      <dd className="mt-2 text-[11px] font-medium text-brand-offwhite leading-snug">{v}</dd>
                     </div>
                   ))}
-                </div>
+                </dl>
               </div>
-            )}
-
-            <div className="space-y-6 pt-2">
-              <span className="font-mono text-[9px] tracking-widest bg-brand-surface text-brand-muted px-2 py-0.5 rounded border border-brand-border uppercase font-semibold">
-                ARCHIVE / COMPLETED
-              </span>
-              <div className="space-y-6">
-                {pastEvents.map(event => (
-                  <div key={event.id} className="relative">
-                    {/* Circle indicator */}
-                    <div className="absolute -left-[30px] sm:-left-[38px] top-1.5 w-2 h-2 rounded-full bg-brand-border border border-brand-black" />
-                    <div className="font-mono text-xs text-brand-muted">{event.date}</div>
-                    <h3 className="font-display text-base font-bold text-brand-white mt-0.5 uppercase tracking-wide">
-                      {event.title}
-                    </h3>
-                    <p className="text-brand-muted text-xs mt-1.5 leading-relaxed">{event.description}</p>
-                    {event.link && event.link !== '#' && (
-                      <a
-                        href={event.link}
-                        target={event.link.startsWith('#') ? undefined : '_blank'}
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center space-x-1 mt-2 text-[10px] font-mono text-brand-muted hover:text-brand-cyan transition-colors uppercase tracking-widest"
-                      >
-                        <span>VIEW RECAP →</span>
-                      </a>
-                    )}
-                  </div>
-                ))}
-              </div>
-            </div>
+              <p className="mt-4 font-mono text-[10px] tracking-[0.14em] uppercase text-brand-faint flex items-center gap-2">
+                <MapPin className="w-3 h-3 text-brand-cyan" /> RV College of Engineering, Mysore Road, Bengaluru 560059
+              </p>
+            </Reveal>
           </div>
         </div>
       </section>
 
-      {/* 7b. HACK4SDG Gallery Strip */}
-      <section id="hack4sdg" className="py-16 md:py-24 bg-brand-surface/20 border-b border-brand-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-10 gap-6">
-            <div>
-              <span className="font-mono text-[9px] tracking-widest bg-brand-cyan/10 text-brand-cyan px-2 py-0.5 rounded border border-brand-cyan/20 uppercase font-semibold">
-                LATEST EVENT // {hack4sdgInfo.date.toUpperCase()}
-              </span>
-              <h2 className="mt-3 font-display font-extrabold text-3xl md:text-4xl text-brand-white uppercase tracking-wider">
-                {hack4sdgInfo.title}
-              </h2>
-              <p className="mt-3 text-xs sm:text-sm text-brand-muted max-w-xl leading-relaxed">
-                {hack4sdgInfo.tagline} {hack4sdgPhotos.length} photos from the ideathon floor.
+      {/* 02 What we do */}
+      <section className="py-20 lg:py-24 border-t border-brand-border bg-brand-abyss">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+          <Reveal>
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+              <div>
+                <SectionLabel index="02" label="What We Do" />
+                <TiltHeading
+                  as="h2"
+                  className="mt-5 display text-brand-white text-[clamp(2.4rem,5.4vw,4.75rem)]"
+                  lines={[<>Four modes of <span className="text-brand-purple">practice</span></>]}
+                />
+              </div>
+              <p className="max-w-sm text-sm text-brand-muted leading-relaxed">
+                Everything the club runs maps to one of four disciplines — each led by a domain team of students.
               </p>
             </div>
-            <button
-              onClick={() => navigate('/events/hack4sdg')}
-              className="inline-flex items-center space-x-1 px-4 py-2 rounded border border-brand-border hover:border-brand-cyan text-[10px] font-semibold text-brand-white tracking-wider transition-colors cursor-pointer shrink-0"
-            >
-              <span>VIEW FULL GALLERY</span>
-              <ArrowUpRight className="w-3.5 h-3.5 text-brand-cyan" />
-            </button>
-          </div>
+          </Reveal>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            {hack4sdgPhotos.slice(0, 4).map((photo) => (
-              <button
-                key={photo.src}
-                type="button"
-                onClick={() => navigate('/events/hack4sdg')}
-                className="group text-left rounded border border-brand-border bg-brand-surface overflow-hidden hover:border-brand-cyan transition-colors cursor-pointer"
-              >
-                <div className="overflow-hidden">
-                  <img
-                    src={photo.src}
-                    alt={photo.caption}
-                    loading="lazy"
-                    className="w-full h-44 sm:h-52 object-cover group-hover:scale-[1.03] transition-transform duration-300"
-                  />
+          <div className="border-t border-brand-border">
+            {disciplines.map((d, i) => (
+              <Reveal key={d.title} delay={i * 0.06}>
+                <div className="group grid grid-cols-12 items-start gap-4 py-7 border-b border-brand-border hover:bg-brand-surface/60 transition-colors px-2 sm:px-4 -mx-2 sm:-mx-4">
+                  <span className="col-span-3 sm:col-span-2 ghost-num text-4xl sm:text-6xl group-hover:text-brand-cyan transition-all" style={{ WebkitTextStrokeColor: 'rgba(236,236,242,0.35)' }} aria-hidden="true">
+                    {d.id}
+                  </span>
+                  <div className="col-span-9 sm:col-span-6">
+                    <h3 className="flex items-center gap-3 font-display font-bold text-2xl sm:text-3xl text-brand-white uppercase tracking-[-0.02em] leading-none">
+                      <d.icon className={`w-5 h-5 sm:w-6 sm:h-6 ${d.accent}`} />
+                      {d.title}
+                    </h3>
+                    <p className="mt-3 text-sm text-brand-muted leading-relaxed max-w-xl">{d.desc}</p>
+                  </div>
+                  <span className="col-span-9 col-start-4 sm:col-span-3 sm:col-start-auto sm:justify-self-end pill-chip">
+                    {d.meta}
+                  </span>
+                  <ArrowUpRight className="hidden sm:block col-span-1 justify-self-end w-6 h-6 text-brand-faint group-hover:text-brand-cyan group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
                 </div>
-                <p className="px-3 py-2.5 font-mono text-[9px] text-brand-muted uppercase tracking-widest group-hover:text-brand-white transition-colors truncate">
-                  {photo.caption}
-                </p>
-              </button>
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 8. Community Section - Directory Index */}
-      <section id="community" className="py-16 md:py-24 bg-brand-surface/20 border-b border-brand-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto mb-16">
-            <h2 className="font-display font-extrabold text-3xl md:text-4xl text-brand-white uppercase tracking-wider">
-              THE PEOPLE ARE THE NETWORK
-            </h2>
-            <p className="mt-3 text-xs sm:text-sm text-brand-muted">
-              Find your technical domain and build with peers sharing your interests.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-brand-border">
-            {communityNiches.map((n) => (
-              <div
-                key={n.title}
-                className="p-6 bg-brand-surface flex items-start space-x-4"
-              >
-                <div className="p-2 rounded bg-brand-black border border-brand-border text-brand-cyan">
-                  <n.icon className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="font-display font-bold text-xs text-brand-white tracking-widest uppercase">{n.title}</h3>
-                  <p className="mt-1.5 text-xs text-brand-muted leading-relaxed">{n.desc}</p>
-                </div>
+      {/* 03 Featured projects */}
+      <section className="py-20 lg:py-28 border-t border-brand-border">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+          <Reveal>
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+              <div>
+                <SectionLabel index="03" label="Featured Work" />
+                <TiltHeading
+                  as="h2"
+                  className="mt-5 display text-brand-white text-[clamp(2.4rem,5.4vw,4.75rem)]"
+                  lines={[<>Built by <span className="text-brand-cyan">Accelerate</span></>]}
+                />
               </div>
+              <Link to="/projects" className="pill-btn pill-btn--sm shrink-0 self-start md:self-auto">
+                All projects <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </Reveal>
+
+          {heroProject && (
+            <Reveal>
+              <Link to={`/projects/${heroProject.slug}`} className="group panel panel-lift grid grid-cols-1 lg:grid-cols-2 overflow-hidden">
+                <div className="relative blueprint-grid min-h-[280px] lg:min-h-[400px] overflow-hidden border-b lg:border-b-0 lg:border-r border-brand-border">
+                  {heroProject.image ? (
+                    <img src={absoluteAsset(heroProject.image)} alt={heroProject.title} className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500" loading="lazy" />
+                  ) : (
+                    <>
+                      <span className="ghost-num absolute -bottom-6 left-4 text-[11rem] leading-none select-none" aria-hidden="true">01</span>
+                      <svg className="absolute right-10 top-10 w-24 h-24 text-brand-cyan/40" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+                        <polygon points="100,14 174,57 174,143 100,186 26,143 26,57" stroke="currentColor" strokeWidth="3" />
+                        <line x1="100" y1="14" x2="82" y2="104" stroke="currentColor" strokeWidth="3" />
+                        <line x1="82" y1="104" x2="132" y2="96" stroke="currentColor" strokeWidth="3" />
+                        <circle cx="100" cy="14" r="6" fill="currentColor" />
+                      </svg>
+                    </>
+                  )}
+                  <div className="absolute left-0 right-0 bottom-0 caption-bar">
+                    <span>Featured build</span>
+                    <span className="opacity-70">01</span>
+                  </div>
+                </div>
+                <div className="p-8 lg:p-12 flex flex-col justify-center">
+                  <p className="eyebrow text-brand-cyan">Featured project</p>
+                  <h3 className="mt-4 display text-brand-white text-[clamp(2rem,4.2vw,3.5rem)] group-hover:text-brand-cyan transition-colors">{heroProject.title}</h3>
+                  <p className="mt-4 text-sm sm:text-base text-brand-muted leading-relaxed">{heroProject.description}</p>
+                  <div className="mt-6 flex flex-wrap gap-1.5">
+                    {heroProject.tags.map(t => (
+                      <span key={t} className="pill-chip">{t}</span>
+                    ))}
+                  </div>
+                  <span className="mt-8 inline-flex items-center gap-2 font-mono text-xs tracking-[0.16em] uppercase text-brand-white group-hover:text-brand-cyan transition-colors">
+                    View case study <ArrowRight className="w-4 h-4 text-brand-cyan transition-transform group-hover:translate-x-1" />
+                  </span>
+                </div>
+              </Link>
+            </Reveal>
+          )}
+
+          <div className="mt-5 grid grid-cols-1 md:grid-cols-2 gap-5">
+            {restProjects.map((p, i) => (
+              <Reveal key={p.slug} delay={i * 0.08}>
+                <Link to={`/projects/${p.slug}`} className="group panel panel-lift block h-full p-7">
+                  <div className="flex items-start justify-between gap-4">
+                    <span className="ghost-num text-3xl" aria-hidden="true">/0{i + 2}</span>
+                    <ArrowUpRight className="w-5 h-5 text-brand-faint group-hover:text-brand-cyan group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+                  </div>
+                  <h3 className="mt-5 display text-brand-white text-[clamp(1.6rem,2.6vw,2.25rem)] group-hover:text-brand-cyan transition-colors">{p.title}</h3>
+                  <p className="mt-3 text-sm text-brand-muted leading-relaxed line-clamp-3">{p.description}</p>
+                  <div className="mt-5 flex flex-wrap gap-1.5">
+                    {p.tags.slice(0, 4).map(t => (
+                      <span key={t} className="pill-chip">{t}</span>
+                    ))}
+                  </div>
+                </Link>
+              </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* 9. Join Us / Conversion Section */}
-      <section id="join-us" className="py-20 lg:py-28 relative overflow-hidden bg-brand-black">
-        <div className="max-w-4xl mx-auto px-4 text-center">
-          <h2 className="font-display font-extrabold text-4xl md:text-6xl text-brand-white uppercase tracking-tight">
-            GOT AN IDEA?<br />
-            BUILD IT WITH US.
-          </h2>
-          <p className="mt-6 max-w-lg mx-auto text-brand-muted text-xs sm:text-sm leading-relaxed">
-            You don't need to be an expert. You just need to be curious enough to start. Attend workshops, join coding labs, and ship code.
-          </p>
+      {/* 04 Events */}
+      <section className="py-20 lg:py-28 border-t border-brand-border bg-brand-abyss">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+          <Reveal>
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+              <div>
+                <SectionLabel index="04" label="Events" />
+                <TiltHeading
+                  as="h2"
+                  className="mt-5 display text-brand-white text-[clamp(2.4rem,5.4vw,4.75rem)]"
+                  lines={[<>Learn by <span className="text-brand-pink">doing</span></>]}
+                />
+              </div>
+              <Link to="/events" className="pill-btn pill-btn--sm shrink-0 self-start md:self-auto">
+                All events <ArrowRight className="w-4 h-4" />
+              </Link>
+            </div>
+          </Reveal>
 
-          <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
-            <a
-              href="https://forms.google.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3 rounded bg-brand-white text-brand-black text-xs font-semibold hover:bg-brand-offwhite transition-colors cursor-pointer"
-            >
-              JOIN ACCELERATE
-            </a>
-            <a
-              href="https://github.com/accelerate-rvce"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="w-full sm:w-auto inline-flex items-center justify-center space-x-1.5 px-6 py-3 rounded bg-brand-surface border border-brand-border text-xs font-semibold text-brand-white hover:border-brand-cyan transition-colors"
-            >
-              <GithubIcon className="w-3.5 h-3.5 text-brand-cyan" />
-              <span>EXPLORE GITHUB</span>
-            </a>
-          </div>
+          {featuredEvent && (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
+              <Reveal className="lg:col-span-7">
+                <Link to={`/events/${featuredEvent.slug}`} className="group block panel overflow-hidden">
+                  <div className="relative overflow-hidden">
+                    {isHack4sdg ? (
+                      <ParallaxMedia
+                        src={hack4sdgPhotos[0].src}
+                        alt={hack4sdgPhotos[0].caption}
+                        className="w-full h-[320px] sm:h-[420px]"
+                      />
+                    ) : featuredEvent.image ? (
+                      <ParallaxMedia
+                        src={absoluteAsset(featuredEvent.image) ?? ''}
+                        alt={featuredEvent.title}
+                        className="w-full h-[320px] sm:h-[420px]"
+                      />
+                    ) : (
+                      <div className="blueprint-grid w-full h-[320px] sm:h-[420px] bg-brand-surface flex items-center justify-center">
+                        <span className="ghost-num text-[7rem] sm:text-[10rem]" aria-hidden="true">{featuredEvent.year}</span>
+                      </div>
+                    )}
+                    <span className="absolute top-4 left-4 pill-chip !bg-brand-black/80 !text-brand-offwhite">
+                      {featuredEvent.status === 'upcoming' ? 'Upcoming' : 'Event recap'} · {featuredEvent.type}
+                    </span>
+                  </div>
+                  <div className="caption-bar">
+                    <span>{featuredEvent.date}</span>
+                    <span className="opacity-70">{featuredEvent.year}</span>
+                  </div>
+                </Link>
+              </Reveal>
 
-          <div className="mt-16 grid grid-cols-1 sm:grid-cols-3 gap-6 max-w-2xl mx-auto pt-8 border-t border-brand-border text-left">
-            <div>
-              <div className="font-mono text-xs text-brand-cyan font-semibold">01 // LEARN</div>
-              <p className="mt-1.5 text-xs text-brand-muted leading-relaxed">Join weekly bootcamps and core architecture lectures.</p>
+              <div className="lg:col-span-5 flex flex-col">
+                <Reveal delay={0.1}>
+                  <p className="eyebrow text-brand-cyan flex items-center gap-2">
+                    <CalendarDays className="w-3.5 h-3.5" /> {featuredEvent.date}
+                  </p>
+                  <Link to={`/events/${featuredEvent.slug}`} className="group mt-3 block">
+                    <h3 className="display text-brand-white text-[clamp(2rem,3.6vw,3.25rem)] group-hover:text-brand-cyan transition-colors">{featuredEvent.title}</h3>
+                  </Link>
+                  <p className="mt-4 text-sm text-brand-muted leading-relaxed line-clamp-4">{featuredEvent.description}</p>
+                  {featuredEvent.venue && (
+                    <p className="mt-4 font-mono text-[11px] text-brand-faint uppercase tracking-[0.14em] flex items-center gap-2">
+                      <MapPin className="w-3.5 h-3.5 text-brand-cyan" /> {featuredEvent.venue}
+                    </p>
+                  )}
+                </Reveal>
+                <div className="mt-8 border-t border-brand-border">
+                  {eventList.filter(e => e.slug !== featuredEvent.slug).slice(0, 3).map(e => (
+                    <Link key={e.slug} to={`/events/${e.slug}`} className="group flex items-center justify-between gap-4 py-4 border-b border-brand-border">
+                      <div className="min-w-0">
+                        <p className="font-mono text-[10px] text-brand-faint uppercase tracking-[0.14em]">{e.date} · {e.type}</p>
+                        <h4 className="mt-1.5 font-display font-bold text-lg uppercase tracking-[-0.01em] text-brand-white truncate group-hover:text-brand-cyan transition-colors">{e.title}</h4>
+                      </div>
+                      <span className="pill-chip shrink-0 !text-brand-faint">
+                        {e.status}
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+                <Reveal delay={0.15}>
+                  {featuredEvent.registrationStatus === 'open' && featuredEvent.registrationUrl ? (
+                    <a href={featuredEvent.registrationUrl} target="_blank" rel="noopener noreferrer" className="pill-btn pill-btn--accent mt-7 self-start">
+                      Register now <ExternalLink className="w-4 h-4" />
+                    </a>
+                  ) : (
+                    <Link to={`/events/${featuredEvent.slug}`} className="pill-btn mt-7 self-start">
+                      {isHack4sdg ? 'View the HACK4SDG gallery' : 'Event details'} <ArrowRight className="w-4 h-4" />
+                    </Link>
+                  )}
+                </Reveal>
+              </div>
             </div>
-            <div>
-              <div className="font-mono text-xs text-brand-blue font-semibold">02 // BUILD</div>
-              <p className="mt-1.5 text-xs text-brand-muted leading-relaxed">Collaborate on placement engines and community platforms.</p>
+          )}
+        </div>
+      </section>
+
+      {/* 05 Team preview */}
+      <section className="py-20 lg:py-28 border-t border-brand-border">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+          <Reveal>
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+              <div>
+                <SectionLabel index="05" label="Leadership" />
+                <TiltHeading
+                  as="h2"
+                  className="mt-5 display text-brand-white text-[clamp(2.4rem,5.4vw,4.75rem)]"
+                  lines={[
+                    <>The people are</>,
+                    <><span className="text-brand-cyan">the network</span></>
+                  ]}
+                />
+              </div>
+              <Link to="/team" className="pill-btn pill-btn--sm shrink-0 self-start md:self-auto">
+                Meet the full team <ArrowRight className="w-4 h-4" />
+              </Link>
             </div>
-            <div>
-              <div className="font-mono text-xs text-brand-purple font-semibold">03 // CONTRIBUTE</div>
-              <p className="mt-1.5 text-xs text-brand-muted leading-relaxed">Contribute features, tests, and documentation to club codebases.</p>
-            </div>
+          </Reveal>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-brand-border border border-brand-border">
+            {leadership.map((m, i) => (
+              <Reveal key={m.name} delay={i * 0.05} className="bg-brand-surface">
+                <div className="group flex items-center gap-4 p-6 h-full hover:bg-brand-card transition-colors">
+                  {m.photo ? (
+                    <img src={absoluteAsset(m.photo)} alt={m.name} className="w-12 h-12 rounded-full object-cover border border-brand-border-strong" loading="lazy" />
+                  ) : (
+                    <span className="flex w-12 h-12 shrink-0 items-center justify-center rounded-full border border-brand-border-strong bg-brand-black font-mono text-xs font-bold text-brand-cyan" aria-hidden="true">
+                      {initials(m.name)}
+                    </span>
+                  )}
+                  <div className="min-w-0">
+                    <h3 className="font-display font-bold uppercase text-lg leading-none tracking-[-0.01em] text-brand-white truncate group-hover:text-brand-cyan transition-colors">{m.name}</h3>
+                    <p className="font-mono text-[9px] tracking-[0.16em] uppercase text-brand-faint mt-2 leading-relaxed">{m.role}</p>
+                    <p className="font-mono text-[9px] tracking-[0.16em] uppercase text-brand-cyan/80">{m.division}</p>
+                  </div>
+                </div>
+              </Reveal>
+            ))}
           </div>
+        </div>
+      </section>
+
+      {/* 06 Recruitment CTA */}
+      <section className="relative border-t border-brand-border overflow-hidden">
+        <div className="absolute inset-0 blueprint-grid [mask-image:radial-gradient(ellipse_70%_80%_at_50%_50%,black,transparent)]" aria-hidden="true" />
+        <MosaicField variant="violet" className="pointer-events-none absolute inset-x-0 bottom-0 h-24 opacity-40" />
+        <span className="ghost-num pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[clamp(10rem,30vw,24rem)] opacity-30 select-none" aria-hidden="true">BUILD</span>
+        <div className="relative max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-20 lg:py-28 text-center">
+          <Reveal>
+            <p className="eyebrow text-brand-cyan">
+              <span className="text-brand-faint">[ 06 ]</span> Recruitment
+            </p>
+            <TiltHeading
+              as="h2"
+              align="center"
+              className="mt-6 display text-brand-white text-[clamp(2.6rem,7vw,6rem)]"
+              lines={[
+                <>Got an idea?</>,
+                <><span className="text-brand-cyan">Build it with us.</span></>
+              ]}
+            />
+            <p className="mt-6 max-w-lg mx-auto text-sm sm:text-base text-brand-muted leading-relaxed">
+              You don't need to be an expert — just curious enough to start. Join a domain team,
+              learn by shipping, and mentor the next cohort.
+            </p>
+            <div className="mt-9 flex flex-col sm:flex-row items-center justify-center gap-3">
+              <Link
+                to="/recruitment"
+                className={`pill-btn ${recruitmentOpen ? 'pill-btn--solid' : ''}`}
+              >
+                {recruitmentOpen ? 'Apply now' : 'View recruitment'}
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <a href="https://github.com/accelerate-rvce" target="_blank" rel="noopener noreferrer" className="pill-btn">
+                <GithubIcon className="w-4 h-4 text-brand-cyan" /> Explore on GitHub
+              </a>
+            </div>
+            <p className="mt-6 font-mono text-[10px] tracking-[0.18em] uppercase text-brand-faint">
+              {recruitmentOpen ? (
+                <span className="text-emerald-300">● Applications are currently open</span>
+              ) : (
+                'Applications are currently closed — join the waitlist via the contact page'
+              )}
+            </p>
+          </Reveal>
         </div>
       </section>
     </div>
   );
 };
+
 export default Home;

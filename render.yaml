@@ -1,0 +1,24 @@
+# Render blueprint for the Accelerate API.
+# Create via Render dashboard > New > Blueprint, or manually with the same settings.
+services:
+  - type: web
+    name: accelerate-api
+    runtime: node
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    plan: free
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: FRONTEND_ORIGIN
+        value: https://accelerate-rvce.github.io,http://localhost:5173
+      - key: DATABASE_PATH
+        value: ./data/accelerate.db
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: JWT_SECRET
+        sync: false
