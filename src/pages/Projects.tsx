@@ -4,13 +4,21 @@ import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import { GithubIcon } from '../components/BrandIcons';
 import PageHeader from '../components/PageHeader';
 import Reveal from '../components/Reveal';
+import TiltHeading from '../components/TiltHeading';
+import ParallaxMedia from '../components/ParallaxMedia';
 import { useProjects } from '../lib/data';
 import { absoluteAsset } from '../lib/api';
 import type { Project } from '../data/projects';
 
 function ProjectArtwork({ project, index }: { project: Project; index: number }) {
   if (project.image) {
-    return <img src={absoluteAsset(project.image)} alt={project.title} className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500" loading="lazy" />;
+    return (
+      <ParallaxMedia
+        src={absoluteAsset(project.image) ?? ''}
+        alt={project.title}
+        className="absolute inset-0 w-full h-full"
+      />
+    );
   }
   return (
     <div className="absolute inset-0 blueprint-grid bg-brand-surface overflow-hidden">
@@ -92,7 +100,11 @@ export const Projects: React.FC = () => {
                       )}
                     </div>
                     <div className="lg:col-span-7 p-8 lg:p-12 flex flex-col justify-center">
-                      <h2 className="display text-brand-white text-[clamp(2rem,4vw,3.5rem)]">{feature.title}</h2>
+                      <TiltHeading
+                        as="h2"
+                        className="display text-brand-white text-[clamp(2rem,4vw,3.5rem)]"
+                        lines={[feature.title]}
+                      />
                       <p className="mt-4 text-brand-muted leading-relaxed max-w-2xl">{feature.longDescription || feature.description}</p>
                       <div className="mt-6 flex flex-wrap gap-1.5">
                         {feature.tags.map(t => (

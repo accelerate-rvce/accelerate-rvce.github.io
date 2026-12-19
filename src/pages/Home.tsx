@@ -10,6 +10,7 @@ import Reveal from '../components/Reveal';
 import TiltHeading from '../components/TiltHeading';
 import ParallaxMedia from '../components/ParallaxMedia';
 import MosaicField from '../components/MosaicField';
+import Butterfly from '../components/Butterfly';
 import { useEvents, useMembers, useProjects, useRecruitmentOpen } from '../lib/data';
 import { hack4sdgPhotos } from '../data/hack4sdg';
 import { absoluteAsset } from '../lib/api';
@@ -83,6 +84,7 @@ export const Home: React.FC = () => {
 
   return (
     <div className="relative bg-brand-black">
+      <Butterfly />
       <Hero />
       <span id="next" aria-hidden="true" />
 
@@ -243,7 +245,11 @@ export const Home: React.FC = () => {
               <Link to={`/projects/${heroProject.slug}`} className="group panel panel-lift grid grid-cols-1 lg:grid-cols-2 overflow-hidden">
                 <div className="relative blueprint-grid min-h-[280px] lg:min-h-[400px] overflow-hidden border-b lg:border-b-0 lg:border-r border-brand-border">
                   {heroProject.image ? (
-                    <img src={absoluteAsset(heroProject.image)} alt={heroProject.title} className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-500" loading="lazy" />
+                    <ParallaxMedia
+                      src={absoluteAsset(heroProject.image) ?? ''}
+                      alt={heroProject.title}
+                      className="absolute inset-0 w-full h-full"
+                    />
                   ) : (
                     <>
                       <span className="ghost-num absolute -bottom-6 left-4 text-[11rem] leading-none select-none" aria-hidden="true">01</span>
@@ -341,7 +347,7 @@ export const Home: React.FC = () => {
                       </div>
                     )}
                     <span className="absolute top-4 left-4 pill-chip !bg-brand-black/80 !text-brand-offwhite">
-                      {featuredEvent.status === 'upcoming' ? 'Upcoming' : 'Event recap'} · {featuredEvent.type}
+                      {featuredEvent.status === 'upcoming' ? 'Upcoming' : 'Past event'} · {featuredEvent.type}
                     </span>
                   </div>
                   <div className="caption-bar">

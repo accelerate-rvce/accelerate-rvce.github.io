@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
 import Reveal from '../components/Reveal';
+import TiltHeading from '../components/TiltHeading';
 import { useMembers } from '../lib/data';
 import { absoluteAsset } from '../lib/api';
 import { GithubIcon, LinkedinIcon, InstagramIcon } from '../components/BrandIcons';
@@ -108,7 +109,11 @@ export const Team: React.FC = () => {
                   <Reveal>
                     <div className="flex items-end gap-4 mb-8 border-b border-brand-border pb-4">
                       <span className="font-mono text-xs text-brand-cyan pb-1">0{gi + 1}</span>
-                      <h2 className="display text-brand-white text-[clamp(2rem,4vw,3.5rem)]">{division}</h2>
+                      <TiltHeading
+                        as="h2"
+                        className="display text-brand-white text-[clamp(2rem,4vw,3.5rem)]"
+                        lines={[division]}
+                      />
                       <span className="ml-auto font-mono text-[10px] tracking-[0.14em] uppercase text-brand-faint pb-1">{members.length} {members.length === 1 ? 'person' : 'people'}</span>
                     </div>
                   </Reveal>

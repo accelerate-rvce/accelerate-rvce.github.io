@@ -3,6 +3,8 @@ import { motion } from 'framer-motion';
 import { ArrowUpRight, Copy, Check } from 'lucide-react';
 import * as Tabs from '@radix-ui/react-tabs';
 import PageHeader from '../components/PageHeader';
+import Reveal from '../components/Reveal';
+import TiltHeading from '../components/TiltHeading';
 
 export const Contribute: React.FC = () => {
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -138,24 +140,33 @@ export const Contribute: React.FC = () => {
             {/* Guidelines Tab Content */}
             <Tabs.Content value="guidelines" className="space-y-4 outline-none">
               {guidelines.map((item, idx) => (
-                <div key={item.title} className="panel p-6 space-y-2">
+                <motion.div
+                  key={item.title}
+                  initial={{ opacity: 0, y: 18 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-40px' }}
+                  transition={{ duration: 0.5, delay: idx * 0.05, ease: [0.16, 1, 0.3, 1] }}
+                  className="panel p-6 space-y-2"
+                >
                   <span className="font-mono text-[10px] text-brand-cyan uppercase tracking-[0.16em] font-semibold">
                     0{idx + 1} // {item.title}
                   </span>
                   <p className="text-sm text-brand-muted leading-relaxed">
                     {item.rule}
                   </p>
-                </div>
+                </motion.div>
               ))}
             </Tabs.Content>
           </Tabs.Root>
 
           {/* Resources Section */}
-          <div className="mt-16 pt-10 border-t border-brand-border space-y-6">
+          <Reveal className="mt-16 pt-10 border-t border-brand-border space-y-6">
             <div>
-              <h2 className="display text-brand-white text-2xl sm:text-3xl uppercase">
-                Guidelines &amp; Discussions
-              </h2>
+              <TiltHeading
+                as="h2"
+                className="display text-brand-white text-2xl sm:text-3xl uppercase"
+                lines={[<>Guidelines &amp; Discussions</>]}
+              />
               <p className="text-brand-muted text-sm leading-relaxed mt-2">
                 Read our organization-wide standard operating procedures before making submissions.
               </p>
@@ -182,7 +193,7 @@ export const Contribute: React.FC = () => {
                 </a>
               ))}
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
     </div>

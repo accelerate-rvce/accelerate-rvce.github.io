@@ -5,6 +5,8 @@ import {
   ArrowLeft, ArrowRight, CalendarDays, MapPin, X, ChevronLeft, ChevronRight, Camera, ExternalLink
 } from 'lucide-react';
 import Reveal from '../components/Reveal';
+import TiltHeading from '../components/TiltHeading';
+import ParallaxMedia from '../components/ParallaxMedia';
 import { useEvents } from '../lib/data';
 import { hack4sdgInfo, hack4sdgPhotos } from '../data/hack4sdg';
 import { absoluteAsset } from '../lib/api';
@@ -82,7 +84,11 @@ export const EventDetail: React.FC = () => {
         <div className="max-w-4xl">
           <Reveal>
             <p className="section-label">{event.type} · {event.year}</p>
-            <h1 className="mt-4 display text-brand-white text-[clamp(2.6rem,6.5vw,5.5rem)]">{event.title}</h1>
+            <TiltHeading
+              as="h1"
+              className="mt-4 display text-brand-white text-[clamp(2.6rem,6.5vw,5.5rem)]"
+              lines={[event.title]}
+            />
             {isHack4sdg && (
               <p className="mt-4 font-display uppercase text-xl text-brand-cyan tracking-[-0.01em]">{hack4sdgInfo.tagline}</p>
             )}
@@ -112,10 +118,18 @@ export const EventDetail: React.FC = () => {
           <div className="panel overflow-hidden">
             {isHack4sdg ? (
               <button type="button" onClick={() => setLightboxIdx(0)} className="block w-full cursor-zoom-in" aria-label="Open gallery">
-                <img src={hack4sdgPhotos[0].src} alt={hack4sdgPhotos[0].caption} className="w-full max-h-[70vh] object-cover" />
+                <ParallaxMedia
+                  src={hack4sdgPhotos[0].src}
+                  alt={hack4sdgPhotos[0].caption}
+                  className="w-full h-[clamp(280px,60vh,640px)]"
+                />
               </button>
             ) : event.image ? (
-              <img src={absoluteAsset(event.image)} alt={event.title} className="w-full max-h-[70vh] object-cover" />
+              <ParallaxMedia
+                src={absoluteAsset(event.image) ?? ''}
+                alt={event.title}
+                className="w-full h-[clamp(280px,60vh,640px)]"
+              />
             ) : (
               <div className="blueprint-grid h-64 sm:h-80 flex items-center justify-center">
                 <span className="font-display font-bold text-8xl sm:text-9xl text-outline-faint select-none" aria-hidden="true">{event.year}</span>
@@ -127,7 +141,7 @@ export const EventDetail: React.FC = () => {
         <div className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-10">
           <div className="lg:col-span-8">
             <Reveal>
-              <h2 className="display text-brand-white text-3xl">About this event</h2>
+              <TiltHeading as="h2" className="display text-brand-white text-3xl" lines={[<>About this event</>]} />
               <p className="mt-4 text-brand-muted leading-relaxed whitespace-pre-line">{event.longDescription || event.description}</p>
               {event.longDescription && event.longDescription !== event.description && (
                 <p className="mt-4 text-brand-muted leading-relaxed">{event.description}</p>

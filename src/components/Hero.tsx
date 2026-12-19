@@ -251,7 +251,7 @@ export const Hero: React.FC = () => {
           );
         })}
 
-        {/* Left intro column + recap tile */}
+        {/* Left intro column */}
         <div className="hero-h__intro-col">
           <div className="hero-h__intro">
             <motion.div
@@ -264,12 +264,6 @@ export const Hero: React.FC = () => {
                 <p>Innovate · Connect · Inspire</p>
                 <p>{memberCount} members · {eventCount} events · {projectCount} projects</p>
               </div>
-            </motion.div>
-            <motion.div {...enter(0.42, 0.8, 18)}>
-              <Link to="/events/hack4sdg" className="hero-h__recap" aria-label="View the HACK4SDG event recap">
-                <img src={hack4sdgPhotos[0]?.src} alt="" loading="lazy" />
-                <span>Event recap</span>
-              </Link>
             </motion.div>
           </div>
         </div>

@@ -3,6 +3,8 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, ExternalLink, Users } from 'lucide-react';
 import { GithubIcon } from '../components/BrandIcons';
 import Reveal from '../components/Reveal';
+import TiltHeading from '../components/TiltHeading';
+import ParallaxMedia from '../components/ParallaxMedia';
 import { useProjects } from '../lib/data';
 import { absoluteAsset } from '../lib/api';
 
@@ -58,7 +60,11 @@ export const ProjectDetail: React.FC = () => {
               {project.featured && (
                 <p className="section-label">Featured project</p>
               )}
-              <h1 className="mt-3 display text-brand-white text-[clamp(2.6rem,6.5vw,5.5rem)]">{project.title}</h1>
+              <TiltHeading
+                as="h1"
+                className="mt-3 display text-brand-white text-[clamp(2.6rem,6.5vw,5.5rem)]"
+                lines={[project.title]}
+              />
               <p className="mt-6 text-base sm:text-lg text-brand-muted leading-relaxed">{project.description}</p>
               {project.longDescription && project.longDescription !== project.description && (
                 <p className="mt-4 text-brand-muted leading-relaxed whitespace-pre-line">{project.longDescription}</p>
@@ -68,7 +74,11 @@ export const ProjectDetail: React.FC = () => {
             <Reveal className="mt-10">
               <div className="relative panel overflow-hidden min-h-[300px] bg-brand-surface blueprint-grid">
                 {project.image ? (
-                  <img src={absoluteAsset(project.image)} alt={project.title} className="w-full max-h-[520px] object-cover" />
+                  <ParallaxMedia
+                    src={absoluteAsset(project.image) ?? ''}
+                    alt={project.title}
+                    className="w-full h-[clamp(280px,50vh,520px)]"
+                  />
                 ) : (
                   <div className="flex items-center justify-center h-[300px] sm:h-[360px]">
                     <svg className="w-40 h-40 text-brand-cyan/40" viewBox="0 0 200 200" fill="none" aria-hidden="true">

@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { resources } from '../data/resources';
 import { ExternalLink } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
+import Reveal from '../components/Reveal';
 import { useState } from 'react';
 
 type CategoryType = 'All' | 'Beginner' | 'Web Development' | 'AI / ML' | 'Cybersecurity' | 'Competitive Programming' | 'GitHub & Open Source' | 'Hackathons';
@@ -49,7 +50,8 @@ export const Resources: React.FC = () => {
       <section className="py-14 lg:py-20">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
           {/* Categories Bar */}
-          <div className="flex flex-wrap items-center justify-start gap-2 mb-12">
+          <Reveal>
+            <div className="flex flex-wrap items-center justify-start gap-2 mb-12">
             {categories.map(cat => (
               <button
                 key={cat}
@@ -59,17 +61,19 @@ export const Resources: React.FC = () => {
                 {cat}
               </button>
             ))}
-          </div>
+            </div>
+          </Reveal>
 
           {/* Resources Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
             <AnimatePresence mode="wait">
               {filteredResources.map((res) => (
                 <motion.div
-                  initial={{ opacity: 0, y: 8 }}
-                  animate={{ opacity: 1, y: 0 }}
+                  initial={{ opacity: 0, y: 22, scale: 0.97 }}
+                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -8 }}
-                  transition={{ duration: 0.15 }}
+                  viewport={{ once: true, margin: '-40px' }}
+                  transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
                   key={res.title}
                   className="panel panel-lift p-6 flex flex-col justify-between"
                 >

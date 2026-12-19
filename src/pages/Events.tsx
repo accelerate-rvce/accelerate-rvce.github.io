@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, CalendarDays, ExternalLink, MapPin } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
 import Reveal from '../components/Reveal';
+import TiltHeading from '../components/TiltHeading';
+import ParallaxMedia from '../components/ParallaxMedia';
 import { useEvents } from '../lib/data';
 import { hack4sdgPhotos } from '../data/hack4sdg';
 import { absoluteAsset } from '../lib/api';
@@ -12,21 +14,30 @@ type Filter = 'all' | 'upcoming' | 'completed';
 
 function EventArtwork({ event, large = false }: { event: ClubEvent; large?: boolean }) {
   if (event.slug === 'hack4sdg') {
-    return (
+    return large ? (
+      <ParallaxMedia
+        src={hack4sdgPhotos[0].src}
+        alt={hack4sdgPhotos[0].caption}
+        className="w-full h-64 sm:h-96"
+      />
+    ) : (
       <img
         src={hack4sdgPhotos[0].src}
         alt={hack4sdgPhotos[0].caption}
-        className={`w-full object-cover group-hover:scale-[1.03] transition-transform duration-500 ${large ? 'h-64 sm:h-96' : 'h-52'}`}
+        className="w-full object-cover group-hover:scale-[1.03] transition-transform duration-500 h-52"
         loading="lazy"
       />
     );
   }
   if (event.image) {
-    return (
+    const src = absoluteAsset(event.image) ?? '';
+    return large ? (
+      <ParallaxMedia src={src} alt={event.title} className="w-full h-64 sm:h-96" />
+    ) : (
       <img
-        src={absoluteAsset(event.image)}
+        src={src}
         alt={event.title}
-        className={`w-full object-cover group-hover:scale-[1.03] transition-transform duration-500 ${large ? 'h-64 sm:h-96' : 'h-52'}`}
+        className="w-full object-cover group-hover:scale-[1.03] transition-transform duration-500 h-52"
         loading="lazy"
       />
     );
@@ -124,7 +135,11 @@ export const Events: React.FC = () => {
                           <span className="pill-chip !text-emerald-300 !border-emerald-400/30 !bg-emerald-400/10">Registration open</span>
                         )}
                       </div>
-                      <h2 className="mt-5 display text-brand-white text-[clamp(2rem,4vw,3.5rem)] group-hover:text-brand-cyan transition-colors">{feature.title}</h2>
+                      <TiltHeading
+                        as="h2"
+                        className="mt-5 display text-brand-white text-[clamp(2rem,4vw,3.5rem)] group-hover:text-brand-cyan transition-colors"
+                        lines={[feature.title]}
+                      />
                       <p className="mt-3 text-sm text-brand-muted leading-relaxed line-clamp-3">{feature.description}</p>
                       <p className="mt-5 flex flex-wrap gap-x-5 gap-y-1.5 font-mono text-[11px] text-brand-faint uppercase tracking-[0.12em]">
                         <span className="inline-flex items-center gap-1.5"><CalendarDays className="w-3.5 h-3.5 text-brand-cyan" />{feature.date}</span>

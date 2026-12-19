@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Compass, Hammer, Users } from 'lucide-react';
 import PageHeader from '../components/PageHeader';
 import Reveal from '../components/Reveal';
+import TiltHeading from '../components/TiltHeading';
 import { useMembers } from '../lib/data';
 import { GithubIcon } from '../components/BrandIcons';
 
@@ -66,9 +67,14 @@ export const About: React.FC = () => {
             <div className="mt-16 lg:mt-24 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
               <div className="lg:col-span-5">
                 <p className="section-label mb-5"><span className="text-brand-faint">[ 01 ]</span> Ethos</p>
-                <h2 className="display text-brand-white text-[clamp(2.2rem,4.4vw,4rem)]">
-                  Not another certificate club. <span className="text-brand-purple">A working one.</span>
-                </h2>
+                <TiltHeading
+                  as="h2"
+                  className="display text-brand-white text-[clamp(2.2rem,4.4vw,4rem)]"
+                  lines={[
+                    <>Not another certificate club.</>,
+                    <><span className="text-brand-purple">A working one.</span></>
+                  ]}
+                />
               </div>
               <div className="lg:col-span-7 space-y-4 text-brand-muted leading-relaxed text-base">
                 <p>
@@ -94,7 +100,11 @@ export const About: React.FC = () => {
             <div className="mt-20">
               <Reveal>
                 <p className="section-label"><span className="text-brand-faint">[ 02 ]</span> Domain Teams</p>
-                <h2 className="mt-5 display text-brand-white text-[clamp(2.2rem,4.4vw,4rem)]">Where the work happens</h2>
+                <TiltHeading
+                  as="h2"
+                  className="mt-5 display text-brand-white text-[clamp(2.2rem,4.4vw,4rem)]"
+                  lines={[<>Where the work happens</>]}
+                />
               </Reveal>
               <div className="mt-8 border-t border-brand-border">
                 {domainHeads.map((m, i) => (
@@ -118,7 +128,11 @@ export const About: React.FC = () => {
             <div className="lg:col-span-4">
               <Reveal>
                 <p className="section-label"><span className="text-brand-faint">[ 03 ]</span> Timeline</p>
-                <h2 className="mt-5 display text-brand-white text-[clamp(2.2rem,4.2vw,3.75rem)]">Est. 2023,<br />still accelerating</h2>
+                <TiltHeading
+                  as="h2"
+                  className="mt-5 display text-brand-white text-[clamp(2.2rem,4.2vw,3.75rem)]"
+                  lines={[<>Est. 2023,</>, <>still accelerating</>]}
+                />
                 <div className="mt-8 flex flex-col items-start gap-3">
                   <Link to="/recruitment" className="pill-btn pill-btn--sm">
                     Join the club <ArrowRight className="w-4 h-4" />
